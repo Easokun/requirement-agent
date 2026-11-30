@@ -1,0 +1,33 @@
+{
+  "meta": {
+    "name": "需求诊断顾问 黄金评测集",
+    "version": "1.0",
+    "created": "2026-11-30",
+    "description": "三层评测：retrieval=检索该命中哪篇知识库文档；decision=收尾判断该不该继续追问；generation=报告该覆盖哪些要点。人工标注，固定不变，作为所有版本的统一标尺。",
+    "total": 20
+  },
+  "cases": [
+    {"id": "R01", "layer": "retrieval", "query": "做一个微信小程序需要什么技术栈", "expected_doc": "02_技术选型速查.md", "note": "技术选型类问题"},
+    {"id": "R02", "layer": "retrieval", "query": "需求文档应该包含哪些内容", "expected_doc": "01_需求文档应该包含什么.md", "note": "直接对应文档标题"},
+    {"id": "R03", "layer": "retrieval", "query": "用户觉得太贵，怎么设计盈利模式", "expected_doc": "06_盈利模式与商业模式.md", "note": "意图而非字面词"},
+    {"id": "R04", "layer": "retrieval", "query": "estimate 一个带支付的系统大概要多少预算", "expected_doc": "08_预算与报价参考.md", "note": "中英混合 query"},
+    {"id": "R05", "layer": "retrieval", "query": "这个项目要多久能上线，里程碑怎么排", "expected_doc": "09_工期与里程碑.md", "note": "工期类问题"},
+    {"id": "R06", "layer": "retrieval", "query": "用户注册登录时要区分管理员和普通用户吗", "expected_doc": "07_用户角色与权限.md", "note": "权限类问题"},
+    {"id": "R07", "layer": "retrieval", "query": "小程序要不要备案，需要哪些资质", "expected_doc": "10_第三方服务与资质清单.md", "note": "合规资质类"},
+    {"id": "R08", "layer": "retrieval", "query": "系统抢占有没有什么坑", "expected_doc": "11_常见坑与风险清单.md", "note": "错别字容错（抢购→抢占）"},
+
+    {"id": "D01", "layer": "decision", "qa_text": "用户：我想做一个微信小程序", "expected_done": false, "note": "只有形态，信息严重不足，必须继续问"},
+    {"id": "D02", "layer": "decision", "qa_text": "用户：做一个给校园学生用的二手交易小程序，主要发布和买卖二手书。预算1万，希望下学期开学上线。", "expected_done": true, "note": "形态+用户+功能+预算+时间齐全，应收尾"},
+    {"id": "D03", "layer": "decision", "qa_text": "用户：我想做个App给公司员工打卡用，有定位和拍照功能。", "expected_done": false, "note": "缺预算和时间，应继续问"},
+    {"id": "D04", "layer": "decision", "qa_text": "用户：一个餐馆点餐小程序，顾客扫码点单下单，预算3万左右。", "expected_done": true, "note": "形态+用户+功能+预算齐全（时间非必需），应收尾"},
+    {"id": "D05", "layer": "decision", "qa_text": "用户：做个网站展示我们公司的产品，给客户看的，没什么复杂功能，我们想尽快上线。", "expected_done": true, "note": "形态+用户+功能+时间齐全，应收尾"},
+    {"id": "D06", "layer": "decision", "qa_text": "用户：我想做个东西", "expected_done": false, "note": "几乎无信息，必须继续问"},
+
+    {"id": "G01", "layer": "generation", "answers": [{"question": "做什么形态", "answer": "微信小程序"}, {"question": "给谁用", "answer": "校园学生"}, {"question": "主要功能", "answer": "二手书发布和交易"}, {"question": "预算", "answer": "1万元"}, {"question": "上线时间", "answer": "下学期开学"}], "must_cover": ["微信小程序", "校园学生", "二手书", "10000", "交易"], "note": "信息齐全，报告应覆盖全部要点"},
+    {"id": "G02", "layer": "generation", "answers": [{"question": "做什么形态", "answer": "小程序"}, {"question": "主要功能", "answer": "点餐"}], "must_cover": ["待定", "点餐"], "note": "信息不全，应标注待定而非编造"},
+    {"id": "G03", "layer": "generation", "answers": [{"question": "做什么形态", "answer": "App"}, {"question": "给谁用", "answer": "公司员工"}, {"question": "主要功能", "answer": "打卡，定位和拍照"}, {"question": "预算", "answer": "5万"}, {"question": "上线时间", "answer": "年底"}], "must_cover": ["App", "员工", "打卡", "定位", "50000"], "note": "功能点较多，检查是否遗漏"},
+    {"id": "G04", "layer": "generation", "answers": [{"question": "做什么形态", "answer": "管理系统"}, {"question": "给谁用", "answer": "仓库管理员"}, {"question": "主要功能", "answer": "库存出入库管理"}, {"question": "预算", "answer": "8万"}, {"question": "上线时间", "answer": "三个月内"}], "must_cover": ["库存", "出入库", "80000", "仓库"], "note": "B端管理系统"},
+    {"id": "G05", "layer": "generation", "answers": [{"question": "做什么形态", "answer": "网站"}, {"question": "给谁用", "answer": "老人"}, {"question": "主要功能", "answer": "看新闻，字要大"}, {"question": "预算", "answer": "几千"}, {"question": "上线时间", "answer": "尽快"}], "must_cover": ["网站", "老人", "新闻", "待定"], "note": "适老化，预算模糊应标注"},
+    {"id": "G06", "layer": "generation", "answers": [{"question": "做什么形态", "answer": "小程序"}, {"question": "给谁用", "answer": "周边居民"}, {"question": "主要功能", "answer": "社区团购，下单自提"}, {"question": "预算", "answer": "2万"}, {"question": "上线时间", "answer": "下个月"}], "must_cover": ["小程序", "居民", "团购", "自提", "20000"], "note": "社区电商场景"}
+  ]
+}
