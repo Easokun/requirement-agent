@@ -21,7 +21,30 @@
 - **多轮记忆**：LangGraph Checkpoint 管理对话状态，支持跨轮次上下文延续
 - **流式输出**：FastAPI + NDXML 流式响应，打字机效果实时呈现
 - **报告导出**：对话结束后自动汇总为需求诊断报告，支持 PDF 导出
+- **评测体系**：三层量化评测（检索 hit@k/MRR、决策 P/R/F1、生成要点覆盖率），离线/在线双模式跑分，版本对比报告——用数据回答"改了一版 prompt 后 Agent 是变好还是变坏"
 - **前端**：Vue 3 + Vite，支持 PWA 移动端使用
+
+## 评测体系（eval/）
+
+为 Agent 建立了可复现的评测闭环，避免"凭感觉调 prompt"：
+
+| 层 | 评测对象 | 指标 |
+|---|---|---|
+| 检索层 | `search_knowledge()` | hit@1、hit@3、MRR |
+| 决策层 | `next_question()` 收尾判断 | 准确率、精确率、召回率、F1 |
+| 生成层 | `generate_document()` 报告要点 | 要点覆盖率 |
+
+- **golden set**：20 条标注用例（见 `eval/golden_set.json`），标注期望命中的知识库文档与收尾决策
+- **双模式跑分**：`--mode offline` 读取预存快照离线计算指标（零依赖可复现）；`--mode live` 真调百炼 API 生成预测
+- **版本对比**：`compare.py` 输出基线与迭代版的指标差异和逐条失败案例分析
+
+```bash
+cd eval
+python run_eval.py --mode offline --version baseline --snapshot snapshots/baseline.json
+python compare.py baseline v2   # 输出版本对比报告（Markdown）
+```
+
+迭代示例（baseline → v2：优化检索 top-k 与收尾规则后）：hit@1 `0.50 → 1.00`，MRR `0.60 → 1.00`，决策召回率 `0.33 → 1.00`（精确率保持 1.00，无过早收尾副作用）。
 
 ## 项目结构
 
@@ -34,6 +57,7 @@
 │   ├── db.py           # 数据库访问
 │   └── kb/             # 知识库原始文档（Markdown）
 ├── frontend/           # Vue 3 + Vite 前端
+├── eval/               # 评测体系：golden set + 跑分脚本 + 版本对比
 ├── deploy/             # 部署脚本
 ├── Dockerfile / docker-compose.yml
 └── .env.example        # 环境变量模板
